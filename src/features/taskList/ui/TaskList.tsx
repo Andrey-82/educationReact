@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo, useCallback } from 'react';
 import { TaskCard } from "entities/task";
 import { useTasks, type Filter } from "features/taskList/model/useTasks.ts";
 import styles from './TaskList.module.css';
@@ -9,14 +9,42 @@ const FILTER_OPTIONS: { value: Filter; label: string }[] = [
     { value: 'completed', label: 'Завершенные' },
 ];
 
-// ... импорты без изменений
+interface TaskListItemProps {
+    id: string;
+    title: string;
+    isCompleted: boolean;
+    onToggle: (id: string) => void;
+    onRemove: (id: string) => void;
+}
+
+const TaskListItem = memo<TaskListItemProps>(({ id, title, isCompleted, onToggle, onRemove }) => {
+    const handleToggle = useCallback(() => {
+        onToggle(id);
+    }, [id, onToggle]);
+
+    const handleRemove = useCallback(() => {
+        onRemove(id);
+    }, [id, onRemove]);
+
+    return (
+        <li>
+            <TaskCard
+                title={title}
+                isCompleted={isCompleted}
+                onToggle={handleToggle}
+                onRemove={handleRemove}
+            />
+        </li>
+    );
+});
+
+TaskListItem.displayName = 'TaskListItem';
 
 export const TaskList: React.FC = () => {
     const { tasks, filter, setFilter, removeTask, toggleTask } = useTasks();
 
     return (
         <section className={styles.container}>
-            {/* Блок фильтров без изменений */}
             <div className={styles.filters} role="group" aria-label="Фильтр задач">
                 {FILTER_OPTIONS.map(({ value, label }) => {
                     const isActive = filter === value;
@@ -41,14 +69,14 @@ export const TaskList: React.FC = () => {
             {tasks.length > 0 ? (
                 <ul className={styles.list}>
                     {tasks.map((task) => (
-                        <li key={task.id}>
-                            <TaskCard
-                                title={task.title}
-                                isCompleted={task.isCompleted}
-                                onToggle={() => toggleTask(task.id)}
-                                onRemove={() => removeTask(task.id)}
-                            />
-                        </li>
+                        <TaskListItem
+                            key={task.id}
+                            id={task.id}
+                            title={task.title}
+                            isCompleted={task.isCompleted}
+                            onToggle={toggleTask}
+                            onRemove={removeTask}
+                        />
                     ))}
                 </ul>
             ) : (
