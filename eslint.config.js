@@ -1,29 +1,39 @@
 import js from "@eslint/js";
+import globals from "globals";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import importPlugin from "eslint-plugin-import";
 import boundaries from "eslint-plugin-boundaries";
-import tsParser from "@typescript-eslint/parser";
+import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
 export default [
+    {
+        ignores: ["dist/**", "node_modules/**"],
+    },
+
     js.configs.recommended,
-    prettier,
 
     {
-        files: ["**/*.{js,jsx,ts,tsx}"],
+        files: ["**/*.{ts,tsx}"],
 
         languageOptions: {
-            parser: tsParser,
-            ecmaVersion: 2020,
+            parser: tseslint.parser,
+            ecmaVersion: "latest",
             sourceType: "module",
+            globals: {
+                ...globals.browser,
+                ...globals.es2020,
+            },
             parserOptions: {
-                project: "./tsconfig.json",
+                projectService: true,
+                tsconfigRootDir: import.meta.dirname,
             },
         },
 
         plugins: {
+            "@typescript-eslint": tseslint.plugin,
             react,
             "react-hooks": reactHooks,
             "jsx-a11y": jsxA11y,
@@ -35,7 +45,14 @@ export default [
             react: {
                 version: "detect",
             },
-
+            "import/resolver": {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: "./tsconfig.json",
+                    noWarnOnMultipleProjects: true,
+                },
+                node: true,
+            },
             "boundaries/elements": [
                 { type: "shared", pattern: "src/shared/*" },
                 { type: "entities", pattern: "src/entities/*" },
@@ -44,26 +61,71 @@ export default [
                 { type: "pages", pattern: "src/pages/*" },
                 { type: "app", pattern: "src/app/*" },
             ],
+            "boundaries/legacy-warnings": false,
         },
 
         rules: {
+            ...tseslint.configs.recommended.rules,
             ...react.configs.recommended.rules,
+            ...react.configs["jsx-runtime"].rules,
             ...reactHooks.configs.recommended.rules,
             ...jsxA11y.configs.recommended.rules,
             ...importPlugin.configs.recommended.rules,
+            ...importPlugin.configs.typescript.rules,
 
-            "boundaries/element-types": [
+            // Отключаем стандартное JS-правило, так как включено @typescript-eslint/no-unused-vars
+            "no-unused-vars": "off",
+
+            // Обновленный синтаксис правила для boundaries v7
+            "boundaries/dependencies": [
                 "error",
                 {
                     default: "disallow",
-                    rules: [
-                        { from: "features", allow: ["shared", "entities"] },
-                        { from: "entities", allow: ["shared"] },
-                        { from: "widgets", allow: ["shared", "features", "entities"] },
-                        { from: "pages", allow: ["widgets", "features", "entities", "shared"] },
+                    policies: [
+                        {
+                            from: { element: { type: "features" } },
+                            allow: [
+                                { to: { element: { type: "shared" } } },
+                                { to: { element: { type: "entities" } } },
+                            ],
+                        },
+                        {
+                            from: { element: { type: "entities" } },
+                            allow: [{ to: { element: { type: "shared" } } }],
+                        },
+                        {
+                            from: { element: { type: "widgets" } },
+                            allow: [
+                                { to: { element: { type: "shared" } } },
+                                { to: { element: { type: "features" } } },
+                                { to: { element: { type: "entities" } } },
+                            ],
+                        },
+                        {
+                            from: { element: { type: "pages" } },
+                            allow: [
+                                { to: { element: { type: "widgets" } } },
+                                { to: { element: { type: "features" } } },
+                                { to: { element: { type: "entities" } } },
+                                { to: { element: { type: "shared" } } },
+                            ],
+                        },
+                        // Разрешаем слою app импортировать всё нижележащее
+                        {
+                            from: { element: { type: "app" } },
+                            allow: [
+                                { to: { element: { type: "pages" } } },
+                                { to: { element: { type: "widgets" } } },
+                                { to: { element: { type: "features" } } },
+                                { to: { element: { type: "entities" } } },
+                                { to: { element: { type: "shared" } } },
+                            ],
+                        },
                     ],
                 },
             ],
         },
     },
+
+    prettier,
 ];
