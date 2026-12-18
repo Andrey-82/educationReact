@@ -1,23 +1,20 @@
-import { useState, useMemo, useCallback } from 'react';
-import type { Task } from 'entities/task/model/types';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { type Task, useGetTasksQuery } from 'entities/task';
 
 export type Filter = 'all' | 'completed' | 'incomplete';
 
-const DEFAULT_TASKS: Task[] = [
-    { id: '1', title: 'Сверстать презентационный компонент TaskCard', isCompleted: true },
-    { id: '2', title: 'Реализовать кастомный хук useTasks', isCompleted: true },
-    { id: '3', title: 'Добавить фильтрацию и удаление в TaskList', isCompleted: false },
-];
+export function useTasks() {
+    const { data: fetchedTasks, isLoading, isError, error } = useGetTasksQuery();
 
-export function useTasks(initial: Task[] = DEFAULT_TASKS): {
-    tasks: Task[];
-    filter: Filter;
-    setFilter: (f: Filter) => void;
-    removeTask: (id: string) => void;
-    toggleTask: (id: string) => void;
-} {
-    const [allTasks, setAllTasks] = useState<Task[]>(initial);
+    const [allTasks, setAllTasks] = useState<Task[]>([]);
     const [filter, setFilter] = useState<Filter>('all');
+
+    useEffect(() => {
+        if (fetchedTasks) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setAllTasks(fetchedTasks);
+        }
+    }, [fetchedTasks]);
 
     const filteredTasks = useMemo(() => {
         switch (filter) {
@@ -31,11 +28,11 @@ export function useTasks(initial: Task[] = DEFAULT_TASKS): {
         }
     }, [allTasks, filter]);
 
-    const removeTask = useCallback((id: string) => {
+    const removeTask = useCallback((id: Task['id']) => {
         setAllTasks((prev) => prev.filter((task) => task.id !== id));
     }, []);
 
-    const toggleTask = useCallback((id: string) => {
+    const toggleTask = useCallback((id: Task['id']) => {
         setAllTasks((prev) =>
             prev.map((task) =>
                 task.id === id ? { ...task, isCompleted: !task.isCompleted } : task
@@ -45,6 +42,9 @@ export function useTasks(initial: Task[] = DEFAULT_TASKS): {
 
     return {
         tasks: filteredTasks,
+        isLoading,
+        isError,
+        error,
         filter,
         setFilter,
         removeTask,
