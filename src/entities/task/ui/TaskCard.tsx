@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import styles from './TaskCard.module.css';
 
 export interface TaskCardProps {
@@ -8,12 +8,12 @@ export interface TaskCardProps {
     onRemove?: () => void;
 }
 
-export const TaskCard: React.FC<TaskCardProps> = ({
-                                                      title,
-                                                      isCompleted,
-                                                      onToggle,
-                                                      onRemove,
-                                                  }) => {
+const TaskCardComponent: React.FC<TaskCardProps> = ({
+                                                        title,
+                                                        isCompleted,
+                                                        onToggle,
+                                                        onRemove,
+                                                    }) => {
     const cardClassName = isCompleted
         ? `${styles.card} ${styles.completed}`
         : styles.card;
@@ -47,3 +47,6 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         </article>
     );
 };
+
+export const TaskCard = memo(TaskCardComponent);
+TaskCard.displayName = 'TaskCard';

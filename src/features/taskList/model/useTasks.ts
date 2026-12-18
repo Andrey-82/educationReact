@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import type { Task } from 'entities/task/model/types';
 
 export type Filter = 'all' | 'completed' | 'incomplete';
@@ -31,17 +31,17 @@ export function useTasks(initial: Task[] = DEFAULT_TASKS): {
         }
     }, [allTasks, filter]);
 
-    const removeTask = (id: string) => {
+    const removeTask = useCallback((id: string) => {
         setAllTasks((prev) => prev.filter((task) => task.id !== id));
-    };
+    }, []);
 
-    const toggleTask = (id: string) => {
+    const toggleTask = useCallback((id: string) => {
         setAllTasks((prev) =>
             prev.map((task) =>
                 task.id === id ? { ...task, isCompleted: !task.isCompleted } : task
             )
         );
-    };
+    }, []);
 
     return {
         tasks: filteredTasks,
