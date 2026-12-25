@@ -75,6 +75,7 @@ export default [
 
             // Отключаем стандартное JS-правило, так как включено @typescript-eslint/no-unused-vars
             "no-unused-vars": "off",
+            "react/prop-types": "off",
 
             // Обновленный синтаксис правила для boundaries v7
             "boundaries/dependencies": [
@@ -110,7 +111,7 @@ export default [
                                 { to: { element: { type: "shared" } } },
                             ],
                         },
-                        // Разрешаем слою app импортировать всё нижележащее
+
                         {
                             from: { element: { type: "app" } },
                             allow: [
