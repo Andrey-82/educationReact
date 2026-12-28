@@ -1,6 +1,6 @@
-import React from 'react';
-import { TaskList } from 'features/taskList';
+import React from "react";
+import { TaskList } from "features/taskList";
 
 export const TaskWidget: React.FC = () => {
-    return <TaskList />
-}
+  return <TaskList />;
+};

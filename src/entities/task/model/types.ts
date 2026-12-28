@@ -1,6 +1,6 @@
 export interface Task {
-    id: string;
-    title: string;
-    isCompleted: boolean;
-    onRemove?: () => void;
+  id: string;
+  title: string;
+  isCompleted: boolean;
+  onRemove?: () => void;
 }
