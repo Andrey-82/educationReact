@@ -1,1 +1,1 @@
-export { TaskWidget } from "./ui/TaskWidget.tsx"
+export { TaskWidget } from "./ui/TaskWidget.tsx";

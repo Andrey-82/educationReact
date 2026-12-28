@@ -17,9 +17,9 @@ If you are developing a production application, we recommend updating the config
 
 ```js
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(["dist"]),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     extends: [
       // Other configs...
 
@@ -34,44 +34,42 @@ export default defineConfig([
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
         tsconfigRootDir: import.meta.dirname,
       },
       // other options...
     },
   },
-])
-
+]);
 ```
 
 You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js
 // eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+import reactX from "eslint-plugin-react-x";
+import reactDom from "eslint-plugin-react-dom";
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(["dist"]),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     extends: [
       // Other configs...
       // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
+      reactX.configs["recommended-typescript"],
       // Enable lint rules for React DOM
       reactDom.configs.recommended,
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
         tsconfigRootDir: import.meta.dirname,
       },
       // other options...
     },
   },
-])
-
+]);
 ```
 
 ## Анализ производительности (React DevTools Profiler)
@@ -85,18 +83,18 @@ export default defineConfig([
 задачами).
 
 1. **`TaskList` (желтая полоса, `1.4ms of 1.6ms`)**:
-    - **Причина рендера**: изменилось состояние внутри  
-   хука `useTasks` (обновился стейт `filter`).
-    - Контейнер перерисовывается, так как подписан на состояние  
-   хука `useTasks`.
+   - **Причина рендера**: изменилось состояние внутри  
+     хука `useTasks` (обновился стейт `filter`).
+   - Контейнер перерисовывается, так как подписан на состояние  
+     хука `useTasks`.
 2. **`TaskListItem` и `TaskCard` (серые блоки под `TaskList`)**:
-    - **Результат оптимизации**: оба элемента списка  
-   и вложенные в них карточки `TaskCard` *Did not render*.
-    - Повторного рендера нет потому, что:
-        - `TaskCard` и промежуточный компонент `TaskListItem` обернуты в `React.memo`;
-        - `toggleTask` и `removeTask` в хуке `useTasks` мемоизированы `useCallback`;
-        - отфильтрованный массив задач в `useTasks` мемоизирован `useMemo`.
+   - **Результат оптимизации**: оба элемента списка  
+     и вложенные в них карточки `TaskCard` _Did not render_.
+   - Повторного рендера нет потому, что:
+     - `TaskCard` и промежуточный компонент `TaskListItem` обернуты в `React.memo`;
+     - `toggleTask` и `removeTask` в хуке `useTasks` мемоизированы `useCallback`;
+     - отфильтрованный массив задач в `useTasks` мемоизирован `useMemo`.
 3. **`App`, `TaskPage`, `TaskWidget` (верхние серые полосы)**:
-    - Родительские компоненты выше `TaskList` не затрагиваются при фильтрации,  
-   удалении или переключении статуса задач, так как состояние локализовано  
-   внутри `TaskList`.
+   - Родительские компоненты выше `TaskList` не затрагиваются при фильтрации,  
+     удалении или переключении статуса задач, так как состояние локализовано  
+     внутри `TaskList`.
