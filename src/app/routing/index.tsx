@@ -4,6 +4,7 @@ import { TaskPage } from "pages/tasks";
 import { NotFoundPage } from "pages/notFound";
 import { RegisterPage } from "pages/register";
 import { SubscribePage } from "pages/subscribe";
+import { RefPage } from "pages/refExamples";
 
 export const router = createBrowserRouter([
   {
@@ -12,7 +13,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <TaskPage />,
+        element: <RefPage />,
       },
       {
         path: "tasks",

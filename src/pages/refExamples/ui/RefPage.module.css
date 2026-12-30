@@ -1,0 +1,23 @@
+.page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.title {
+    margin-bottom: 24px;
+    font-size: 28px;
+}
+
+.section {
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.subtitle {
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 20px;
+}
